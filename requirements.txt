@@ -1,0 +1,5 @@
+flask==2.3.3
+pandas==2.0.3
+pytest==7.4.0
+pytest-anyio==0.0.0
+langsmith==0.4.56

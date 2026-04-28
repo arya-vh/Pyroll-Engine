@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Payroll Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>💼 Payroll System</h2>
+                <p class="role-badge" data-role="{{ role }}">{{ role.upper() }}</p>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar">{{ name[0] }}</div>
+                <h3>{{ name }}</h3>
+                <p>{{ role.title() }}</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#attendance" class="nav-item active" data-section="attendance">
+                    📋 Attendance
+                </a>
+                <a href="#payroll" class="nav-item" data-section="payroll">
+                    💰 Payroll
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-item logout">
+                    🚪 Logout
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <p class="date-display" id="dateDisplay">{{ today }}</p>
+                </div>
+                <div class="header-right">
+                    <p>Welcome, <strong>{{ name }}</strong></p>
+                </div>
+            </header>
+            
+            <!-- Attendance Section -->
+            <section id="attendance" class="content-section active">
+                <div class="section-header">
+                    <h2>📋 Daily Attendance</h2>
+                    <div class="section-controls">
+                        <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh</button>
+                    </div>
+                </div>
+                
+                <!-- Attendance Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card present">
+                        <div class="stat-value" id="presentCount">0</div>
+                        <div class="stat-label">Present Today</div>
+                    </div>
+                    <div class="stat-card absent">
+                        <div class="stat-value" id="absentCount">0</div>
+                        <div class="stat-label">Absent Today</div>
+                    </div>
+                    <div class="stat-card total">
+                        <div class="stat-value" id="totalCount">0</div>
+                        <div class="stat-label">Total Employees</div>
+                    </div>
+                </div>
+                
+                <!-- Attendance Lists -->
+                <div class="attendance-lists">
+                    <!-- Present List -->
+                    <div class="attendance-list">
+                        <h3>✅ Present</h3>
+                        <div id="presentList" class="employee-list">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Absent List -->
+                    <div class="attendance-list">
+                        <h3>❌ Absent</h3>
+                        <div id="absentList" class="employee-list">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mark Attendance Section (for Admin/Manager/Employee) -->
+                {% if view_type != 'employee' %}
+                <div class="mark-attendance-section">
+                    <h3>Mark Attendance</h3>
+                    <div class="mark-form">
+                        <select id="employeeSelect" class="form-control">
+                            <option value="">Select Employee...</option>
+                            {% for emp in employees %}
+                            <option value="{{ emp.employee_id }}">{{ emp.employee_name }} (ID: {{ emp.employee_id }})</option>
+                            {% endfor %}
+                        </select>
+                        
+                        <div class="button-group">
+                            <button id="markPresentBtn" class="btn btn-success">✅ Mark Present</button>
+                            <button id="markAbsentBtn" class="btn btn-danger">❌ Mark Absent</button>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="mark-attendance-section">
+                    <h3>Mark Your Attendance</h3>
+                    <input type="hidden" id="myEmployeeId" value="{% if employees %}{{ employees[0].employee_id }}{% endif %}">
+                    <div class="button-group">
+                        <button id="markPresentBtn" class="btn btn-success">✅ I'm Present Today</button>
+                        <button id="markAbsentBtn" class="btn btn-danger">❌ I'm Absent Today</button>
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+            
+            <!-- Payroll Section -->
+            <section id="payroll" class="content-section">
+                <div class="section-header">
+                    <h2>💰 Payroll Report</h2>
+                    <div class="section-controls">
+                        <button id="downloadPayrollBtn" class="btn btn-secondary">📥 Download CSV</button>
+                    </div>
+                </div>
+                
+                <div class="payroll-table-container">
+                    <table id="payrollTable" class="payroll-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Monthly Salary</th>
+                                <th>Present Days</th>
+                                <th>Absent Days</th>
+                                <th>Deduction</th>
+                                <th>Final Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollBody">
+                            <tr><td colspan="8" class="loading">Loading payroll data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
